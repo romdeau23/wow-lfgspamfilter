@@ -30,7 +30,7 @@ function statusButton.updateActive(acceptedCount, rejectedCount, isInverted)
         LFGSpamFilter_StatusButton.TextFrame:Show()
         LFGSpamFilter_StatusButton.Text:SetText(string.format('%s%d|r', RED_FONT_COLOR_CODE, math.min(99, acceptedCount)))
         LFGSpamFilter_StatusButton.Icon:SetVertexColor(1, 1, 1)
-        LFGSpamFilter_StatusButton.Icon:SetDesaturated(nil)
+        LFGSpamFilter_StatusButton.Icon:SetDesaturated(false)
 
         if acceptedCount > 0 then
             LFGSpamFilter_StatusButton.tooltip = string.format(
@@ -50,7 +50,7 @@ function statusButton.updateActive(acceptedCount, rejectedCount, isInverted)
         LFGSpamFilter_StatusButton.TextFrame:Show()
         LFGSpamFilter_StatusButton.Text:SetText(tostring(math.min(99, rejectedCount)))
         LFGSpamFilter_StatusButton.Icon:SetVertexColor(1, 0, 0)
-        LFGSpamFilter_StatusButton.Icon:SetDesaturated(nil)
+        LFGSpamFilter_StatusButton.Icon:SetDesaturated(false)
         LFGSpamFilter_StatusButton.tooltip = string.format(
             'LFGSpamFilter has filtered %d groups\n%s',
             rejectedCount,
@@ -61,7 +61,7 @@ function statusButton.updateActive(acceptedCount, rejectedCount, isInverted)
         LFGSpamFilter_StatusButton.Text:Hide()
         LFGSpamFilter_StatusButton.TextFrame:Hide()
         LFGSpamFilter_StatusButton.Icon:SetVertexColor(1, 1, 1)
-        LFGSpamFilter_StatusButton.Icon:SetDesaturated(1)
+        LFGSpamFilter_StatusButton.Icon:SetDesaturated(true)
         LFGSpamFilter_StatusButton.tooltip = string.format(
             'LFGSpamFilter has not filtered any groups\n%s',
             usageHint
@@ -74,10 +74,22 @@ function statusButton.updateInactive()
     LFGSpamFilter_StatusButton.TextFrame:Hide()
     LFGSpamFilter_StatusButton.Icon:SetTexture('Interface\\LFGFRAME\\BattlenetWorking4')
     LFGSpamFilter_StatusButton.Icon:SetVertexColor(1, 1, 1)
+    LFGSpamFilter_StatusButton.Icon:SetDesaturated(false)
     LFGSpamFilter_StatusButton.tooltip = string.format(
         'LFGSpamFilter is disabled for this category\n%s',
         usageHint
     )
+end
+
+function statusButton.updateUnavailable()
+    LFGSpamFilter_StatusButton.Text:Show()
+    LFGSpamFilter_StatusButton.TextFrame:Show()
+    LFGSpamFilter_StatusButton.Text:SetText(DISABLED_FONT_COLOR_CODE .. 'x|r')
+    LFGSpamFilter_StatusButton.Icon:SetTexture('Interface\\LFGFRAME\\BattlenetWorking4')
+    LFGSpamFilter_StatusButton.Icon:SetVertexColor(1, 1, 1)
+    LFGSpamFilter_StatusButton.Icon:SetDesaturated(false)
+    LFGSpamFilter_StatusButton.tooltip = 'Inactive while AddOns are restricted\n'
+        .. DISABLED_FONT_COLOR_CODE .. '(left click for options)|r'
 end
 
 ---@param button string
@@ -86,20 +98,30 @@ function statusButton.onClick(button)
         -- toggle options on left click
         addon.ui.options.toggle()
         PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
-    elseif button == 'RightButton' then
+        return
+    end
+
+    if addon.restrictions.isRestricted() then
+        return
+    end
+
+    if button == 'RightButton' then
         -- toggle category on right click
         local category = addon.ui.getCurrentLfgCategory()
         addon.config.setIgnoredCategory(category, not addon.config.isIgnoredCategory(category))
-        addon.main.setInvertFilter(false)
+        addon.ui.setFilterInverted(false)
         addon.ui.hidePopups()
-        addon.ui.updateLfgResults()
-    elseif button == 'MiddleButton' then
-        -- toggle inverted filtering on middle click
-        if not addon.config.isIgnoredCategory(addon.ui.getCurrentLfgCategory()) then
-            addon.main.setInvertFilter(not addon.main.isFilterInverted())
-            addon.ui.hidePopups()
-            addon.ui.updateLfgResults()
-        end
+        addon.search.refresh()
+        return
+    end
+
+    -- toggle inverted filtering on middle click
+    if button == 'MiddleButton' and not addon.config.isIgnoredCategory(addon.ui.getCurrentLfgCategory()) then
+        addon.ui.setFilterInverted(not addon.ui.isFilterInverted())
+        addon.ui.hidePopups()
+        addon.search.refresh()
+
+        return
     end
 end
 

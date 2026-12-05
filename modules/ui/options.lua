@@ -70,7 +70,7 @@ function options.apply()
     addon.config.db.filterBanned = LFGSpamFilter_Options.FilterBanned.Checkbox:GetChecked()
 
     -- update results with new options
-    addon.ui.updateLfgResults()
+    addon.search.refresh()
 end
 
 function options.updateState()

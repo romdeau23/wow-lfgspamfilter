@@ -17,6 +17,11 @@ end
 
 ---@param button string
 function banButton.onClick(button)
+    if addon.restrictions.isRestricted() then
+        banButton.hide()
+        return
+    end
+
     local resultId = LFGSpamFilter_BanButton.resultId
 
     if resultId then
@@ -42,6 +47,10 @@ end
 
 ---@param entry table
 function private.onLfgSearchEntryUpdate(entry)
+    if addon.restrictions.isRestricted() then
+        return
+    end
+
     if not hookedEntries[entry] then
         entry:HookScript('OnEnter', private.onLfgSearchEntryEnter)
         entry:HookScript('OnLeave', private.onLfgSearchEntryLeave)
@@ -51,8 +60,14 @@ end
 
 ---@param entry table
 function private.onLfgSearchEntryEnter(entry)
+    if addon.restrictions.isRestricted() then
+        banButton.hide()
+        return
+    end
+
     if
         addon.config.db.banButton
+        and not addon.ui.isFilterInverted()
         and not ReportFrame:IsShown()
         and not addon.config.isIgnoredCategory(addon.ui.getCurrentLfgCategory())
     then
@@ -64,6 +79,11 @@ function private.onLfgSearchEntryEnter(entry)
 end
 
 function private.onLfgSearchEntryLeave()
+    if addon.restrictions.isRestricted() then
+        banButton.hide()
+        return
+    end
+
     if addon.config.db.banButton and not LFGSpamFilter_BanButton:IsMouseOver(5, -5, 5, 5) then
         banButton.hide()
     end

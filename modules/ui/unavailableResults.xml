@@ -1,0 +1,32 @@
+<Ui>
+    <Frame name="LFGSpamFilter_UnavailableResults" hidden="true">
+        <Layers>
+            <Layer level="ARTWORK">
+                <FontString parentKey="Message" inherits="GameFontDisable" justifyH="CENTER"
+                    text="Currently unavailable due to Blizzard's AddOn restrictions.&#10;&#10;Please /reload the UI to access results in the current instance.">
+                    <Size x="240" y="0"/>
+
+                    <Anchors>
+                        <Anchor point="TOP" x="0" y="-40"/>
+                    </Anchors>
+                </FontString>
+            </Layer>
+        </Layers>
+
+        <Frames>
+            <Button parentKey="ReloadButton" inherits="UIPanelButtonTemplate" text="Reload UI">
+                <Size x="120" y="22"/>
+
+                <Anchors>
+                    <Anchor point="TOP" relativeKey="$parent.Message" relativePoint="BOTTOM" x="0" y="-16"/>
+                </Anchors>
+
+                <Scripts>
+                    <OnClick>
+                        LFGSpamFilterAddon.ui.reloadAndReopenGroupFinder()
+                    </OnClick>
+                </Scripts>
+            </Button>
+        </Frames>
+    </Frame>
+</Ui>

@@ -30,6 +30,7 @@ local DEFAULT_CONFIG = {
 ---@field buttonTipShown boolean
 ---@field openReportWindow boolean
 ---@field noCarry boolean
+---@field reopenGroupFinder boolean?
 
 function config.init()
     ---@type ConfigModule.Config

@@ -30,7 +30,7 @@ The status button shows the current state of LFG filtering:
 
 - grey eye: no groups filtered
 - red eye with a number: some groups filtered
-- closed eye: filtering disabled in current LFG category
+- closed eye: filtering is disabled or unavailable
 - squinting eye with red number: filtering is currently inverted (showing only groups that would be filtered)
 
 The button has different mouse button interactions:

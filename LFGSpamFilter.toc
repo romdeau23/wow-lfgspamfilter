@@ -1,6 +1,6 @@
-## Interface: 120105, 120107
+## Interface: 120107
 ## Title: LFGSpamFilter
-## Version: 1.9.0
+## Version: 2.0.0
 ## Author: romdeau23
 ## Notes: LFG tool spam filtering
 ## SavedVariables: LFGSpamFilterAddonConfig
@@ -24,13 +24,18 @@ lib/init.lua
 lib/globals.lua
 lib/module.lua
 lib/savedVar.lua
+lib/lfgListStartGroupBtnFix.lua
 modules/config.lua
 modules/tempBan.lua
+modules/filter.lua
 modules/ui.lua
+modules/ui/unavailableResults.xml
 modules/ui/statusButton.xml
 modules/ui/statusButton.lua
 modules/ui/banButton.xml
 modules/ui/banButton.lua
 modules/ui/options.xml
 modules/ui/options.lua
+modules/search.lua
+modules/restrictions.lua
 modules/main.lua
