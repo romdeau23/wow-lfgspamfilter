@@ -1,0 +1,75 @@
+<Ui>
+    <Frame name="LFGSpamFilter_RestrictedApplicants" hidden="true">
+        <Size x="0" y="30"/>
+
+        <Layers>
+            <Layer level="BACKGROUND">
+                <Texture setAllPoints="true">
+                    <Color r="0.12" g="0.12" b="0.12" a="0.6"/>
+                </Texture>
+            </Layer>
+
+            <Layer level="ARTWORK">
+                <Texture parentKey="Icon" file="Interface\FriendsFrame\InformationIcon" desaturated="true">
+                    <Size x="14" y="14"/>
+                    <Anchors>
+                        <Anchor point="LEFT" x="8" y="0"/>
+                    </Anchors>
+                    <Color r="0.7" g="0.7" b="0.7"/>
+                </Texture>
+
+                <FontString parentKey="Message" inherits="GameFontHighlightSmall" justifyH="LEFT" wordwrap="false"
+                    text="Some features are unavailable">
+                    <Anchors>
+                        <Anchor point="TOPLEFT" x="28" y="0"/>
+                        <Anchor point="BOTTOMRIGHT" x="-106" y="0"/>
+                    </Anchors>
+                    <Color r="0.7" g="0.7" b="0.7"/>
+                </FontString>
+            </Layer>
+        </Layers>
+
+        <Frames>
+            <Frame parentKey="TooltipArea" enableMouse="true">
+                <Anchors>
+                    <Anchor point="TOPLEFT"/>
+                    <Anchor point="BOTTOMRIGHT" x="-104" y="0"/>
+                </Anchors>
+
+                <Scripts>
+                    <OnEnter>
+                        GameTooltip:SetOwner(self, 'ANCHOR_RIGHT')
+                        GameTooltip:SetText("Blizzard's AddOn restrictions are in effect.")
+                        GameTooltip:AddLine(' ')
+                        GameTooltip:AddLine(
+                            '- applicant comments cannot be shown\n'
+                            .. '- applicant sorting is disabled\n'
+                            .. '- edit / browse actions are unavailable\n'
+                            .. '- auto accept is unavailable',
+                            1, 1, 1, true
+                        )
+                        GameTooltip:AddLine(' ')
+                        GameTooltip:AddLine('Reload to restore the default UI.', 1, 1, 1)
+                        GameTooltip:Show()
+                    </OnEnter>
+                    <OnLeave function="GameTooltip_Hide"/>
+                </Scripts>
+            </Frame>
+
+            <Button parentKey="ReloadButton" inherits="UIPanelButtonGrayTemplate" text="Reload UI">
+                <Size x="90" y="22"/>
+
+                <Anchors>
+                    <Anchor point="RIGHT" x="-8" y="0"/>
+                </Anchors>
+
+                <Scripts>
+                    <OnClick>
+                        LFGSpamFilterAddon.ui.reloadAndReopenGroupFinder()
+                    </OnClick>
+                </Scripts>
+            </Button>
+        </Frames>
+
+    </Frame>
+</Ui>

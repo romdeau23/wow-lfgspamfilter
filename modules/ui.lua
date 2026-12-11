@@ -8,14 +8,13 @@ function ui.init()
     LFGSpamFilter_UnavailableResults:SetParent(LFGListFrame.SearchPanel)
     LFGSpamFilter_UnavailableResults:SetAllPoints(LFGListFrame.SearchPanel.ScrollBox)
 
+    local applicationViewer = LFGListFrame.ApplicationViewer
+    LFGSpamFilter_RestrictedApplicants:SetParent(applicationViewer)
+    LFGSpamFilter_RestrictedApplicants:SetPoint('TOPLEFT', applicationViewer.Inset, 'TOPLEFT', 1, -3)
+    LFGSpamFilter_RestrictedApplicants:SetPoint('TOPRIGHT', applicationViewer.Inset, 'TOPRIGHT', -4, -3)
+
     hooksecurefunc('LFGListFrame_SetActivePanel', private.resetUiState)
     LFGListFrame:HookScript('OnHide', private.resetUiState)
-
-    LFGListFrame.SearchPanel.ScrollBox:RegisterCallback(
-        ScrollBoxListMixin.Event.OnAcquiredFrame,
-        function (_, frame) private.resetSearchEntryName(frame) end,
-        ui
-    )
 
     private.maybeReopenGroupFinder()
 end
@@ -42,25 +41,6 @@ function ui.isLfgSearchOpen()
     return LFGListFrame.SearchPanel:IsShown()
 end
 
-function ui.resetSearchEntryNames()
-    LFGListFrame.SearchPanel.ScrollBox:ForEachFrame(private.resetSearchEntryName)
-end
-
-function ui.suspendSearchResults()
-    local panel = LFGListFrame.SearchPanel
-    local scrollBox = panel.ScrollBox
-
-    panel.selectedResult = nil
-    scrollBox:SetUpdateLocked(true) -- lock before flushing so provider updates cannot initialize more rows
-    scrollBox:GetView():Flush()
-
-    if panel:IsShown() then
-        GameTooltip:Hide()
-    end
-
-    ui.showSearchResultsUnavailable()
-end
-
 function ui.showSearchResultsUnavailable()
     local panel = LFGListFrame.SearchPanel
     local scrollBox = panel.ScrollBox
@@ -72,25 +52,19 @@ function ui.showSearchResultsUnavailable()
     LFGSpamFilter_UnavailableResults:Show()
 end
 
-function ui.resumeSearchResults()
-    local scrollBox = LFGListFrame.SearchPanel.ScrollBox
-
-    scrollBox:RemoveDataProvider() -- discard the current provider so rendering resumes with a freshly rebuilt list
-    scrollBox:SetUpdateLocked(false)
+function ui.hideSearchResultsUnavailable()
     LFGSpamFilter_UnavailableResults:Hide()
 end
 
----@param frame table
-function private.resetSearchEntryName(frame)
-    if addon.restrictions.isRestricted() or not frame.Name or not frame.Name:IsAnchoringSecret() then
-        return
-    end
+function ui.showApplicationRestrictions()
+    LFGListFrame.ApplicationViewer.ScrollBox:SetPoint('TOPLEFT', LFGSpamFilter_RestrictedApplicants, 'BOTTOMLEFT', 0, -3)
+    LFGSpamFilter_RestrictedApplicants:Show()
+end
 
-    -- secret text leaves secret geometry behind on pooled rows
-    -- reset both before the LFG UI repopulates them
-    frame.Name:ClearText()
-    frame.Name:ClearAllPoints()
-    frame.Name:SetPoint('TOPLEFT', frame, 'TOPLEFT', 10, -6)
+function ui.hideApplicationRestrictions()
+    local frame = LFGListFrame.ApplicationViewer
+    frame.ScrollBox:SetPoint('TOPLEFT', frame.Inset, 'TOPLEFT', 1, -3)
+    LFGSpamFilter_RestrictedApplicants:Hide()
 end
 
 ---@param inverted boolean

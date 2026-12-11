@@ -21,7 +21,7 @@ end
 ---@param acceptedCount integer
 ---@param rejectedCount integer
 ---@param isInverted boolean
-function statusButton.updateActive(acceptedCount, rejectedCount, isInverted)
+function statusButton.showActive(acceptedCount, rejectedCount, isInverted)
     private.maybeShowButtonTip()
 
     if isInverted then
@@ -69,7 +69,7 @@ function statusButton.updateActive(acceptedCount, rejectedCount, isInverted)
     end
 end
 
-function statusButton.updateInactive()
+function statusButton.showInactive()
     LFGSpamFilter_StatusButton.Text:Hide()
     LFGSpamFilter_StatusButton.TextFrame:Hide()
     LFGSpamFilter_StatusButton.Icon:SetTexture('Interface\\LFGFRAME\\BattlenetWorking4')
@@ -81,7 +81,7 @@ function statusButton.updateInactive()
     )
 end
 
-function statusButton.updateUnavailable()
+function statusButton.showUnavailable()
     LFGSpamFilter_StatusButton.Text:Show()
     LFGSpamFilter_StatusButton.TextFrame:Show()
     LFGSpamFilter_StatusButton.Text:SetText(DISABLED_FONT_COLOR_CODE .. 'x|r')

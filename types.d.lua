@@ -8,6 +8,8 @@ LFGSpamFilter_BanButton = nil
 LFGSpamFilter_StatusButton = nil
 ---@type table
 LFGSpamFilter_UnavailableResults = nil
+---@type table
+LFGSpamFilter_RestrictedApplicants = nil
 
 ---@type string
 WHITE_FONT_COLOR_CODE = nil
@@ -15,6 +17,8 @@ WHITE_FONT_COLOR_CODE = nil
 DISABLED_FONT_COLOR_CODE = nil
 ---@type string
 RED_FONT_COLOR_CODE = nil
+---@type number
+LE_PARTY_CATEGORY_HOME = nil
 
 ---@type table
 PremadeGroupsFilter = nil

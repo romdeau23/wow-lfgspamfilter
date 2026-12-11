@@ -32,8 +32,9 @@ function private.update()
     if restricted then
         addon.ui.setFilterInverted(false)
         addon.ui.banButton.hide()
-        addon.ui.statusButton.updateUnavailable()
+        addon.ui.statusButton.showUnavailable()
     end
 
+    addon.taint.onRestrictionsChanged(restricted)
     addon.search.onRestrictionsChanged(restricted)
 end

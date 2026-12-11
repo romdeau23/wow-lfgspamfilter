@@ -6,13 +6,10 @@ addon.search = search
 local config = addon.config
 local ui = addon.ui
 local filter = addon.filter
+local taint = addon.taint
 local upstreamResults
-local hasPublishedResults = false
-local resultsSuppressed = false
 
 function search.init()
-    hooksecurefunc('LFGListSearchPanel_UpdateResults', private.onResultsUpdated)
-
     if C_AddOns.IsAddOnLoaded('PremadeGroupsFilter') and private.tryHookPgf() then
         return
     end
@@ -25,31 +22,17 @@ function search.onRestrictionsChanged(restricted)
     upstreamResults = nil
 
     if restricted then
-        -- addons are now restricted
-        -- suspend search results only when the UI is tainted by a previous publication
-        if hasPublishedResults then
-            resultsSuppressed = true
-            ui.suspendSearchResults()
-        end
-
         return
     end
 
-    -- addon restrictions are gone
-    if resultsSuppressed then
-        resultsSuppressed = false
-        ui.resumeSearchResults()
-    end
-
     if ui.isLfgSearchOpen() then
-        ui.resetSearchEntryNames()
-        LFGListSearchPanel_UpdateResultList(LFGListFrame.SearchPanel)
-    end
-end
-
-function private.onResultsUpdated()
-    if resultsSuppressed then
-        ui.showSearchResultsUnavailable()
+        if taint.isTainted() then
+            LFGListSearchPanel_UpdateResultList(LFGListFrame.SearchPanel)
+        elseif config.isIgnoredCategory(ui.getCurrentLfgCategory()) then
+            ui.statusButton.showInactive()
+        else
+            ui.statusButton.showActive(0, 0, false)
+        end
     end
 end
 
@@ -58,6 +41,7 @@ function private.onResultListUpdated(frame)
     if addon.restrictions.isRestricted() then
         return
     end
+
     private.setResults(frame.results or {})
 end
 
@@ -75,7 +59,7 @@ function search.refresh()
     local filteredResults
 
     if config.isIgnoredCategory(ui.getCurrentLfgCategory()) then
-        ui.statusButton.updateInactive()
+        ui.statusButton.showInactive()
 
         if tCompare(upstreamResults, LFGListFrame.SearchPanel.results or {}) then
             -- don't republish unnecessarily
@@ -88,7 +72,7 @@ function search.refresh()
         local numAccepted, numRejected
 
         filteredResults, numAccepted, numRejected = filter.apply(upstreamResults, inverted)
-        ui.statusButton.updateActive(numAccepted, numRejected, inverted)
+        ui.statusButton.showActive(numAccepted, numRejected, inverted)
     end
 
     private.publish(filteredResults)
@@ -96,21 +80,12 @@ end
 
 ---@param filteredResults number[]
 function private.publish(filteredResults)
-    if not hasPublishedResults then
-        hasPublishedResults = true
-
-        -- results will get tainted at this point - stop future sorts while in a suppressed state
-        local originalSort = LFGListUtil_SortSearchResults
-        LFGListUtil_SortSearchResults = function (frame, ...)
-            if not resultsSuppressed or frame ~= LFGListFrame.SearchPanel then
-                return originalSort(frame, ...)
-            end
-        end
-    end
+    taint.markTainted()
 
     local frame = LFGListFrame.SearchPanel
     frame.results = filteredResults
     frame.totalResults = private.getDisplayedResultCount(filteredResults, frame.applications)
+
     LFGListSearchPanel_UpdateResults(frame)
 end
 
